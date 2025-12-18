@@ -50,7 +50,13 @@ async function scanEmail(emailContent) {
       body: JSON.stringify({ email: emailContent }),
     });
 
-    if (!response.ok) throw new Error(`Server error ${response.status}`);
+    if (!response.ok) {
+      if (response.status === 400) {
+        displayResult({ error: "❌ This is not safe.", isEmail: true });
+        return;
+      }
+      throw new Error(`Server error ${response.status}`);
+    }
 
     const data = await response.json();
     displayResult({
@@ -72,7 +78,7 @@ async function scanURL(url) {
   updateScanButtonState(button, true, false);
 
   try {
-    const response = await fetch('http://127.0.0.1:5000/predict', {
+    const response = await fetch('http://localhost:5000/safe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
@@ -82,7 +88,7 @@ async function scanURL(url) {
 
     const data = await response.json();
     displayResult({
-      isPhishing: data.prediction === "phishing",
+      isPhishing: data.phishing,
       reasons: data.reasons || [],
       isEmail: false
     });
